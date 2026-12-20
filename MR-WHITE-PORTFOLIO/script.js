@@ -35,12 +35,12 @@ $('#fm').onsubmit=async function(e){
  var f=e.target,status=$('#n'),button=f.querySelector('button[type="submit"]'),ok=true;
  ['name','email','message'].forEach(function(n){var el=f.elements.namedItem(n),v=el.value.trim(),bad=!v||(n==='email'&&!/^\S+@\S+\.\S+$/.test(v));el.classList.toggle('bad',bad);if(bad)ok=false});
  if(!ok){status.textContent='Add your name, a valid email and a message.';return}
- if(f.action.indexOf('/YOUR_FORM_ID')!==-1){status.textContent='Form setup is almost done: replace YOUR_FORM_ID in the form action with your Formspree form ID.';return}
  var originalText=button.textContent;
  button.disabled=true;button.textContent='Sending...';status.textContent='';
  try{
   var response=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
-  if(!response.ok)throw new Error('Formspree returned HTTP '+response.status);
+  var result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.message||'Web3Forms rejected the submission.');
   f.reset();status.textContent='Thank you for contacting Mr White. We will get back to you as soon as possible.';
  }catch(error){
   console.error('Contact form submission failed:',error);
